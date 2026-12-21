@@ -1,0 +1,280 @@
+:root {
+  --navy: #1b2a4a;
+  --navy-deep: #12203a;
+  --gold: #b08d3e;
+  --gold-soft: #e8d7b0;
+  --blue: #1379c1;
+  --text: #272829;
+  --muted: #7f8182;
+  --line: #e0e1e2;
+  --surface: #f6f7f8;
+  --white: #ffffff;
+  --danger: #b0131d;
+  font-family: 'Segoe UI', Rubik, sans-serif;
+  color: var(--text);
+  background: var(--surface);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--blue);
+}
+
+.auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr minmax(320px, 560px);
+  background: var(--white);
+}
+
+.auth-panel {
+  padding: 40px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.auth-logo {
+  width: 220px;
+  margin-bottom: 16px;
+}
+
+.auth-brand {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: linear-gradient(160deg, #f7f4ee 0%, #e8eef6 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+}
+
+.auth-brand img {
+  width: min(640px, 88%);
+}
+
+h1,
+h2 {
+  margin-top: 0;
+  color: var(--navy);
+}
+
+.subheader,
+.hint,
+.bottom-text,
+.return-link,
+.page-status {
+  color: var(--muted);
+}
+
+form,
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+form {
+  gap: 14px;
+  margin: 16px 0;
+}
+
+input,
+select,
+button,
+.button {
+  font: inherit;
+  padding: 10px 12px;
+}
+
+.button,
+button {
+  background: var(--navy);
+  color: var(--white);
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+
+button.secondary,
+.nav-logout {
+  background: #5c675f;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.remember {
+  flex-direction: row;
+  align-items: center;
+}
+
+.forgot-password {
+  text-align: right;
+  margin: 0;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.success {
+  color: #1f4b3a;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 260px 1fr;
+}
+
+.side-nav {
+  background: var(--navy-deep);
+  color: var(--white);
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+}
+
+.side-logo {
+  width: 100%;
+  max-height: 92px;
+  object-fit: contain;
+  background: var(--white);
+  padding: 8px;
+}
+
+.side-role {
+  margin: 0;
+  color: var(--gold-soft);
+  letter-spacing: 0.08em;
+}
+
+.side-nav nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-link {
+  color: #d7deea;
+  text-decoration: none;
+  padding: 10px 12px;
+}
+
+.nav-link.active,
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--white);
+  border-left: 3px solid var(--gold);
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.top-bar {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 24px;
+}
+
+.top-bar span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.app-content {
+  padding: 24px;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 24px;
+}
+
+.card-title-row,
+.settings-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+
+.feature-tile {
+  border: 1px solid var(--line);
+  padding: 16px;
+  text-decoration: none;
+  color: var(--navy);
+  background: var(--surface);
+}
+
+.feature-list {
+  padding-left: 20px;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.profile-grid dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.profile-grid dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  padding: 8px;
+}
+
+@media (max-width: 900px) {
+  .auth,
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-brand {
+    display: none;
+  }
+}
