@@ -29,8 +29,11 @@ export const ROLE_FEATURES: Record<string, string[]> = {
     'Approve a guest for that flat',
   ],
   [ROLE_NAMES.GUARD]: [
-    'See own profile, flat number, and tenant name',
+    'See own profile, flat number, tenant name, and tenant phone',
+    'See approved guests and assigned workers, then check them in or out',
+    'Record visitor name, phone, check-in time, and check-out time',
     'See who entered or left the building',
+    'Read every complaint and change none of them',
     'Never see rent, charge, payment, deposit, or balance',
   ],
 };

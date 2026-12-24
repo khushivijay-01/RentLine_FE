@@ -2,7 +2,13 @@ import {
   IDENTITY_STATUS_BYPASSED,
   IDENTITY_STATUS_REJECTED,
   IDENTITY_STATUS_VERIFIED,
+  STAY_DATE_NOT_DECIDED,
 } from '../constants/occupancy';
+
+export const stayDateLabel = (value?: string): string => {
+  if (!value) return 'Not provided';
+  return value === STAY_DATE_NOT_DECIDED ? 'Not decided' : value;
+};
 
 export const identityStatusLabel = (status: string): string => {
   switch (status) {
