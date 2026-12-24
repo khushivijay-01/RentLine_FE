@@ -27,7 +27,7 @@ type Feedback =
   | { kind: 'confirm-remove-staff'; staff: BuildingStaffView };
 
 const emptyBuilding: BuildingRequest = { name: '', timeZone: DEFAULT_TIME_ZONE, dueDay: DEFAULT_DUE_DAY, graceDays: DEFAULT_GRACE_DAYS, feeType: FEE_TYPE_FIXED, feeAmount: DEFAULT_FEE_AMOUNT };
-const emptyFlat: FlatRequest = { floor: '', number: '', monthlyRent: 0 };
+const emptyFlat: FlatRequest = { floor: '', number: '', monthlyRent: 0, furnishing: 'UNFURNISHED', description: '' };
 
 const BuildingPage = (): JSX.Element => {
   const [building, setBuilding] = useState<BuildingView | null>(null);
@@ -92,6 +92,7 @@ const BuildingPage = (): JSX.Element => {
   }, [allFlats, editingFlatId, flatForm.floor, flatNumberEdited]);
 
   const duplicateNumber = isFlatNumberTaken(flatForm.number, allFlats, editingFlatId);
+  const floorCount = new Set(allFlats.map(flat => flat.floor.trim().toLocaleLowerCase()).filter(Boolean)).size;
 
   const saveBuilding = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -181,6 +182,19 @@ const BuildingPage = (): JSX.Element => {
       </header>
       {error && <p className="error" role="alert">{error}</p>}
 
+      {building && <section className="building-stats-grid building-inventory-stats" aria-label="Building inventory summary">
+        <article className="building-stat">
+          <span className="section-icon stat-icon"><AppIcon name="floor" /></span>
+          <span className="stat-label">Floors</span>
+          <strong>{floorCount}</strong>
+        </article>
+        <article className="building-stat">
+          <span className="section-icon stat-icon"><AppIcon name="flat" /></span>
+          <span className="stat-label">Total flats</span>
+          <strong>{allFlats.length}</strong>
+        </article>
+      </section>}
+
       <BuildingSettingsForm
         buildingExists={Boolean(building)}
         form={buildingForm}
@@ -207,6 +221,8 @@ const BuildingPage = (): JSX.Element => {
           onFloorChange={floor => { setFlatNumberEdited(false); setFlatForm({ ...flatForm, floor }); }}
           onNumberChange={number => { setFlatNumberEdited(true); setFlatForm({ ...flatForm, number }); }}
           onRentChange={monthlyRent => setFlatForm({ ...flatForm, monthlyRent })}
+          onFurnishingChange={furnishing => setFlatForm({ ...flatForm, furnishing })}
+          onDescriptionChange={description => setFlatForm({ ...flatForm, description })}
           onSubmit={event => void saveFlat(event)}
           onCancel={() => { setEditingFlatId(null); setFlatForm(emptyFlat); setFlatNumberEdited(false); }}
         />
@@ -224,13 +240,13 @@ const BuildingPage = (): JSX.Element => {
           onSortChange={sort => setFilters(current => ({ ...current, sort }))}
           onApplyFilters={applyFilters}
           onClearFilters={() => { setSearchInput(''); setCreatedFromInput(''); setCreatedToInput(''); setFilters(current => ({ ...current, search: '', createdFrom: '', createdTo: '' })); }}
-          onEdit={flat => { setEditingFlatId(flat.id); setFlatForm({ floor: flat.floor, number: flat.number, monthlyRent: flat.monthlyRent }); setError(''); }}
+          onEdit={flat => { setEditingFlatId(flat.id); setFlatForm({ floor: flat.floor, number: flat.number, monthlyRent: flat.monthlyRent, furnishing: flat.furnishing, description: flat.description }); setError(''); }}
           onDelete={flat => setFeedback({ kind: 'confirm-delete', flat })}
         />
       </>}
       {feedback && <FeedbackModal
         title={feedback.kind === 'confirm-delete' ? 'Delete this flat?' : feedback.kind === 'confirm-remove-staff' ? 'Remove building access?' : feedback.title}
-        message={feedback.kind === 'confirm-delete' ? `Flat ${feedback.flat.number} will be deleted. This cannot be undone.` : feedback.kind === 'confirm-remove-staff' ? `${feedback.staff.firstName} ${feedback.staff.lastName} will no longer be assigned to this building.` : feedback.message}
+        message={feedback.kind === 'confirm-delete' ? `Flat ${feedback.flat.number} can only be deleted if it has no applications, occupancy, or activity history. Flats with history are protected.` : feedback.kind === 'confirm-remove-staff' ? `${feedback.staff.firstName} ${feedback.staff.lastName} will no longer be assigned to this building.` : feedback.message}
         tone={feedback.kind === 'confirm-delete' || feedback.kind === 'confirm-remove-staff' ? 'confirm' : feedback.kind}
         onClose={() => setFeedback(null)}
       >

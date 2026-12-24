@@ -8,7 +8,7 @@ export type FeatureScreen = {
 export const FEATURE_SCREENS: Record<string, FeatureScreen> = {
   building: {
     title: 'Building and flats',
-    summary: 'Create the building, set due day, grace days, and the late-fee rule, then add flats and monthly rent.',
+    summary: 'Create the building, set grace days and the late-fee rule, then add flats and monthly rent. Each tenant is due one month after move-in.',
     columns: ['Floor', 'Flat', 'Monthly rent'],
     empty: 'No flats are stored yet. Building APIs will fill this table.',
   },
@@ -26,8 +26,8 @@ export const FEATURE_SCREENS: Record<string, FeatureScreen> = {
   },
   occupancyGuard: {
     title: 'Occupancy',
-    summary: 'See flat number and tenant name only. Amounts stay hidden.',
-    columns: ['Flat', 'Tenant'],
+    summary: 'See flat number, tenant name, and tenant phone. Amounts stay hidden.',
+    columns: ['Flat', 'Tenant', 'Phone'],
     empty: 'No occupancy rows yet.',
   },
   ledgerOwner: {
@@ -38,14 +38,14 @@ export const FEATURE_SCREENS: Record<string, FeatureScreen> = {
   },
   complaintsOwner: {
     title: 'Complaints',
-    summary: 'Read every complaint. Complaint email never includes an amount.',
-    columns: ['Flat', 'Tenant', 'Category', 'Status'],
+    summary: 'Read every complaint and close it. Complaint email never includes an amount.',
+    columns: ['Complaint', 'Flat', 'Tenant', 'Category', 'Status'],
     empty: 'No complaints yet.',
   },
   complaintsTenant: {
     title: 'Complaints',
     summary: 'Submit a complaint for your occupied flat.',
-    columns: ['Category', 'Description', 'Status'],
+    columns: ['Complaint', 'Category', 'Description', 'Status'],
     empty: 'You have not submitted a complaint yet.',
   },
   approvals: {
@@ -63,7 +63,7 @@ export const FEATURE_SCREENS: Record<string, FeatureScreen> = {
   repairs: {
     title: 'Repairs',
     summary: 'Assign the repair worker, flat, and time.',
-    columns: ['Flat', 'Category', 'Worker', 'Status'],
+    columns: ['Complaint', 'Flat', 'Category', 'Worker', 'Scheduled', 'Status'],
     empty: 'No repairs yet.',
   },
   payments: {
@@ -78,22 +78,28 @@ export const FEATURE_SCREENS: Record<string, FeatureScreen> = {
     columns: ['Flat', 'Amount', 'Late fee', 'Paid by'],
     empty: 'No current stay is stored for this account yet.',
   },
-  statement: {
-    title: 'Statement',
-    summary: 'See your own stay lines in time order.',
-    columns: ['Date', 'Type', 'Amount'],
-    empty: 'No statement lines yet.',
-  },
   guests: {
     title: 'Guests',
-    summary: 'Approve a guest for your flat by name and date.',
-    columns: ['Guest', 'Date', 'Status'],
+    summary: 'Approve a guest for your flat by name, phone, and date.',
+    columns: ['Guest', 'Phone', 'Date', 'Flat'],
     empty: 'No guest approvals yet.',
   },
   gate: {
     title: 'Gate',
-    summary: 'See who entered or left, and check in an approved guest or assigned worker. Amounts stay hidden.',
+    summary: 'See who entered or left. Amounts stay hidden.',
     columns: ['Person', 'Flat', 'Direction', 'Time'],
     empty: 'No gate entries yet.',
+  },
+  approvedVisitors: {
+    title: 'Approved visitors',
+    summary: 'See approved guests and assigned workers, then check them in or out.',
+    columns: ['Name', 'Flat', 'Kind', 'Date'],
+    empty: 'No approved guests or assigned workers yet.',
+  },
+  visitorRegister: {
+    title: 'Visitor register',
+    summary: 'Record anyone who enters the building by name, phone, check-in time, and check-out time.',
+    columns: ['Name', 'Phone', 'Check-in', 'Check-out'],
+    empty: 'No visitor register entries yet.',
   },
 };

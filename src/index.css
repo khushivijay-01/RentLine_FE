@@ -530,6 +530,10 @@ td {
     align-items: start;
     flex-direction: column;
   }
+
+  .contact-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 body {
@@ -928,6 +932,25 @@ h2 {
   margin: 0;
 }
 
+.list-filters {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: end;
+  gap: 14px;
+  margin: 0;
+}
+
+.list-filters label {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.list-filters button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .occupancy-wide-field {
   grid-column: 1 / -1;
 }
@@ -1153,6 +1176,40 @@ h2 {
   color: #506583;
 }
 
+.rent-grace-date {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+
+.rent-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #edf2fb;
+  color: #506583;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rent-status-due,
+.rent-status-grace-period {
+  background: #fff4dc;
+  color: #805b0d;
+}
+
+.rent-status-overdue {
+  background: #fff0f0;
+  color: #a53140;
+}
+
+.rent-status-paid {
+  background: #e8f8ef;
+  color: #287448;
+}
+
 .application-details {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1226,6 +1283,105 @@ h2 {
   gap: 8px;
 }
 
+.flat-description-field {
+  grid-column: 1 / -1;
+}
+
+.flat-form textarea {
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  border: 1px solid #d3deed;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--text);
+  font: inherit;
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.flat-furnishing {
+  display: inline-flex;
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 18px;
+  background: #edf5ff;
+  color: #315d91;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.flat-description {
+  color: #526b8b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.building-inventory-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tenant-rent-stats {
+  margin: 16px 0;
+}
+
+.tenant-pay-note {
+  margin-bottom: 16px;
+}
+
+.building-inventory-stats .building-stat {
+  min-height: 82px;
+}
+
+.available-flat-preview {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #d5e5fb;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #f8fbff, #edf5ff);
+}
+
+.available-flat-preview-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.available-flat-preview-heading .eyebrow,
+.available-flat-preview-heading h3,
+.available-flat-preview p {
+  margin: 0;
+}
+
+.available-flat-preview-heading h3 {
+  margin-top: 3px;
+}
+
+.available-flat-preview-heading > strong {
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.available-flat-preview-heading small,
+.available-flat-preview > small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.available-flat-preview p {
+  color: #526b8b;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .dashboard-page {
   display: flex;
   flex-direction: column;
@@ -1286,6 +1442,47 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.contact-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #deebfa;
+  border-radius: 13px;
+  background: #f8fbff;
+}
+
+.contact-card-person {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.contact-card-person strong {
+  color: var(--navy);
+}
+
+.stay-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.stay-date-undecided {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .dashboard-building .dashboard-section-heading,
@@ -1513,6 +1710,20 @@ h2 {
   border-color: #c8ead7;
   background: #edfbf2;
   color: #348354;
+}
+
+.approvals-table {
+  min-width: 1100px;
+}
+
+.approvals-table input {
+  min-width: 120px;
+  width: 100%;
+}
+
+.approvals-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .role-badge,
@@ -2072,6 +2283,15 @@ tbody tr:hover {
   .occupancy-application-form,
   .occupancy-direct-form {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .list-filters {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .list-filters label {
+    flex: 1 1 140px;
   }
 
   .occupancy-wide-field {

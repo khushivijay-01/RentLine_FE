@@ -10,3 +10,4 @@ export const MIN_OCCUPANT_AGE = 0;
 export const MAX_OCCUPANT_AGE = 120;
 export const PHONE_PATTERN = /^[0-9]{10}$/;
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const STAY_DATE_NOT_DECIDED = 'NOT_DECIDED';
