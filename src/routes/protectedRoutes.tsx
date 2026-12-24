@@ -9,6 +9,7 @@ import ChangePassword from '../pages/settings/ChangePassword';
 import FeaturePage from '../pages/feature/FeaturePage';
 import OccupancyPage from '../pages/feature/OccupancyPage';
 import ComplaintsPage from '../pages/feature/ComplaintsPage';
+import BuildingPage from '../pages/building/BuildingPage';
 import { ROLE_NAMES, RoleName } from '../constants/roles';
 
 export type ProtectedRoute = {
@@ -27,8 +28,8 @@ export const protectedRoutes: ProtectedRoute[] = [
   { path: 'settings/password', element: <ChangePassword /> },
   { path: 'users', roles: [OWNER, MANAGER], element: <Users /> },
   { path: 'roles', roles: [OWNER], element: <Roles /> },
-  { path: 'building', roles: [OWNER], element: <FeaturePage screen="building" /> },
-  { path: 'occupancy', roles: [OWNER, MANAGER, GUARD], element: <OccupancyPage /> },
+  { path: 'building', roles: [OWNER], element: <BuildingPage /> },
+  { path: 'occupancy', roles: [OWNER, MANAGER, TENANT, GUARD], element: <OccupancyPage /> },
   { path: 'ledger', roles: [OWNER], element: <FeaturePage screen="ledgerOwner" /> },
   { path: 'complaints', roles: [OWNER, TENANT], element: <ComplaintsPage /> },
   { path: 'approvals', roles: [OWNER], element: <FeaturePage screen="approvals" /> },

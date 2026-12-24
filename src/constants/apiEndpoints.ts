@@ -21,3 +21,15 @@ export const USER_API_ENDPOINTS = {
   ROLE_CHANGE: '/role/change',
   INVITE: '/invite',
 };
+
+export const BUILDING_API_ENDPOINTS = {
+  BUILDING: '/building',
+  FLATS: '/building/flats',
+  STAFF: '/building/staff',
+};
+
+export const OCCUPANCY_API_ENDPOINTS = {
+  OCCUPANCY: '/occupancy',
+  REQUESTS: '/occupancy/requests',
+  DIRECT_ASSIGN: '/occupancy/direct-assign',
+};

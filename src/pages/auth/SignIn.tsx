@@ -5,12 +5,14 @@ import { ROUTE_PATHS } from '../../constants/routePaths';
 import { STAY_SIGNED_IN } from '../../constants/common';
 import { signInUser } from '../../services/auth.service';
 import { readApiMessage } from '../../utils/apiError';
+import { signInErrorField } from '../../utils/passwordValidation';
 
 const SignIn = (): JSX.Element => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
 
@@ -18,11 +20,15 @@ const SignIn = (): JSX.Element => {
     event.preventDefault();
     setBusy(true);
     setError('');
+    setFieldErrors({});
     try {
       await signInUser({ email, password }, rememberMe);
       navigate(ROUTE_PATHS.APP_DASHBOARD);
     } catch (caught) {
-      setError(readApiMessage(caught, 'Wrong email or password.'));
+      const message = readApiMessage(caught, 'Sign in failed. Please try again.');
+      const field = signInErrorField(message);
+      if (field) setFieldErrors({ [field]: message });
+      else setError(message);
     } finally {
       setBusy(false);
     }
@@ -33,11 +39,13 @@ const SignIn = (): JSX.Element => {
       <form onSubmit={handleSubmit}>
         <label>
           Email
-          <input type="email" value={email} onChange={event => setEmail(event.target.value)} required />
+          <input type="email" value={email} onChange={event => { setEmail(event.target.value); setFieldErrors({}); }} required aria-invalid={!!fieldErrors.email} />
+          {fieldErrors.email && <span className="field-error">{fieldErrors.email}</span>}
         </label>
         <label>
           Password
-          <input type="password" value={password} onChange={event => setPassword(event.target.value)} required />
+          <input type="password" value={password} onChange={event => { setPassword(event.target.value); setFieldErrors({}); }} required aria-invalid={!!fieldErrors.password} />
+          {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
         </label>
         <p className="forgot-password">
           <Link to={ROUTE_PATHS.FORGOT_PASSWORD}>Forgot password</Link>

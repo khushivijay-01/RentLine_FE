@@ -31,6 +31,7 @@ export const ROLE_NAV: Record<string, NavItem[]> = {
   ],
   [ROLE_NAMES.TENANT]: [
     { label: DASHBOARD_LABEL, path: ROUTE_PATHS.APP_DASHBOARD },
+    { label: 'Apply for a flat', path: ROUTE_PATHS.APP_OCCUPANCY },
     { label: 'My flat', path: ROUTE_PATHS.APP_FLAT },
     { label: 'Statement', path: ROUTE_PATHS.APP_STATEMENT },
     { label: 'Complaints', path: ROUTE_PATHS.APP_COMPLAINTS },

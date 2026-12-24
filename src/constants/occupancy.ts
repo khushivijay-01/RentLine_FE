@@ -1,0 +1,12 @@
+export const OCCUPANCY_STATUS_PENDING = 'PENDING';
+export const IDENTITY_STATUS_VERIFIED = 'VERIFIED';
+export const IDENTITY_STATUS_REJECTED = 'REJECTED';
+export const IDENTITY_STATUS_BYPASSED = 'BYPASSED';
+export const OCCUPANCY_NOTE_MAX_LENGTH = 500;
+export const OCCUPANT_NAME_MAX_LENGTH = 120;
+export const OCCUPANT_RELATIONSHIP_MAX_LENGTH = 60;
+export const MAX_OTHER_OCCUPANTS = 10;
+export const MIN_OCCUPANT_AGE = 0;
+export const MAX_OCCUPANT_AGE = 120;
+export const PHONE_PATTERN = /^[0-9]{10}$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

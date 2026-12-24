@@ -8,6 +8,8 @@ import UserTable from './UserTable';
 import ChangeRoleForm from './ChangeRoleForm';
 import DeleteUserForm from './DeleteUserForm';
 import InviteUserForm from './InviteUserForm';
+import AppIcon from '../../components/icons/AppIcon';
+import FeedbackModal from '../../components/feedback-modal/FeedbackModal';
 
 const Users = (): JSX.Element => {
   const role = useAppSelector(state => state.user.profile?.roleName) ?? '';
@@ -62,15 +64,30 @@ const Users = (): JSX.Element => {
   };
 
   return (
-    <section className="card">
-      <h1>Users</h1>
-      <p className="subheader">{roleSummary(role)}</p>
-      <UserTable users={users} />
-      <InviteUserForm actorRole={role} onSubmit={sendInvite} />
-      <ChangeRoleForm actorRole={role} onSubmit={changeUserRole} />
-      {role === ROLE_NAMES.OWNER && <DeleteUserForm onSubmit={deleteAccount} />}
-      {error && <p className="error">{error}</p>}
-      {message && <p className="success">{message}</p>}
+    <section className="users-page">
+      <header className="users-page-heading">
+        <div className="dashboard-section-heading">
+          <span className="hero-icon"><AppIcon name="users" size={25} /></span>
+          <div><p className="eyebrow">TEAM ACCESS</p><h1>Users</h1><p className="subheader">{roleSummary(role)}</p></div>
+        </div>
+        <a className="button" href="#invite-user"><AppIcon name="add" size={19} />Invite user</a>
+      </header>
+      {error && <FeedbackModal title="Action could not be completed" message={error} tone="error" onClose={() => setError('')} />}
+      {!error && message && <FeedbackModal title="Action completed" message={message} onClose={() => setMessage('')} />}
+      <section className="card users-directory">
+        <div className="dashboard-section-heading">
+          <span className="section-icon"><AppIcon name="list" /></span>
+          <div><h2>People with access</h2><p className="subheader">Review user details, account roles, and verification.</p></div>
+        </div>
+        <UserTable users={users} />
+      </section>
+      <section id="invite-user" className="card users-invite-card">
+        <InviteUserForm actorRole={role} onSubmit={sendInvite} />
+      </section>
+      <div className="users-management-grid">
+        <section className="card"><ChangeRoleForm actorRole={role} onSubmit={changeUserRole} /></section>
+        {role === ROLE_NAMES.OWNER && <section className="card"><DeleteUserForm onSubmit={deleteAccount} /></section>}
+      </div>
     </section>
   );
 };
