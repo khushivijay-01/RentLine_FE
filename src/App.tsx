@@ -13,12 +13,16 @@ import RoleRoute from './routes/role-route/RoleRoute';
 import AppShell from './components/app-shell/AppShell';
 import { protectedRoutes } from './routes/protectedRoutes';
 import { ROUTE_PATHS } from './constants/routePaths';
+import { passwordSetupPath } from './services/auth.service';
 
 function App(): JSX.Element {
   const token = useAppSelector(state => state.auth.token);
   const isSignedIn = Boolean(token);
-  const homePath = isSignedIn ? ROUTE_PATHS.APP_DASHBOARD : ROUTE_PATHS.SIGN_IN;
-  const signInScreen = isSignedIn ? <Navigate to={ROUTE_PATHS.APP_DASHBOARD} replace /> : <SignIn />;
+  const setupPath = passwordSetupPath();
+  const homePath = setupPath ?? (isSignedIn ? ROUTE_PATHS.APP_DASHBOARD : ROUTE_PATHS.SIGN_IN);
+  const signInScreen = setupPath
+    ? <Navigate to={setupPath} replace />
+    : isSignedIn ? <Navigate to={ROUTE_PATHS.APP_DASHBOARD} replace /> : <SignIn />;
 
   return (
     <Routes>

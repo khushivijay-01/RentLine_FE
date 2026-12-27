@@ -1,4 +1,4 @@
-import { signInErrorField, validateSignup } from './passwordValidation';
+import { emailError, phoneError, signInErrorField, validatePassword, validateSignup } from './passwordValidation';
 
 describe('validateSignup', () => {
   test('returns no errors for a complete signup', () => {
@@ -22,6 +22,28 @@ describe('validateSignup', () => {
       confirmPassword: 'Pass1abcdefg',
     });
     expect(errors.password).toBe('Password must include at least one of @$!#%*?&.');
+  });
+});
+
+describe('validatePassword', () => {
+  test('accepts a strong matching password', () => {
+    expect(validatePassword('Pass1!abcdef', 'Pass1!abcdef')).toEqual({});
+  });
+
+  test('rejects a short password', () => {
+    expect(validatePassword('Short1!', 'Short1!').password).toBe('Password must be at least 12 characters.');
+  });
+});
+
+describe('emailError', () => {
+  test('rejects an invalid email', () => {
+    expect(emailError('not-an-email')).toBe('Enter a valid email address.');
+  });
+});
+
+describe('phoneError', () => {
+  test('rejects a phone that is not 10 digits', () => {
+    expect(phoneError('12345')).toBe('Phone number must contain exactly 10 digits.');
   });
 });
 

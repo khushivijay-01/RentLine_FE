@@ -1,4 +1,4 @@
-import { FormEvent } from 'react';
+import { FormEvent, useState } from 'react';
 import AppIcon from '../../../components/icons/AppIcon';
 import { OCCUPANCY_NOTE_MAX_LENGTH } from '../../../constants/occupancy';
 import { AvailableFlat } from '../../../types/occupancy.interfaces';
@@ -26,6 +26,19 @@ const OccupancyDirectAssignForm = ({
   onChange,
   onSubmit,
 }: OccupancyDirectAssignFormProps): JSX.Element => {
+  const [flatError, setFlatError] = useState('');
+
+  const handleSubmit = (event: FormEvent) => {
+    if (!assignment.flatId) {
+      event.preventDefault();
+      setFlatError('Select a vacant flat before assigning a tenant.');
+      return;
+    }
+
+    setFlatError('');
+    onSubmit(event);
+  };
+
   return (
     <section className="card occupancy-direct-assign">
       <div className="dashboard-section-heading">
@@ -35,16 +48,21 @@ const OccupancyDirectAssignForm = ({
           <p className="subheader">Owner exception: this skips the manual identity check, and the reason is recorded.</p>
         </div>
       </div>
-      <form className="occupancy-direct-form" onSubmit={onSubmit}>
+      <form className="occupancy-direct-form" onSubmit={handleSubmit}>
         <label>Available flat
           <select
             required
             value={assignment.flatId || ''}
-            onChange={event => onChange({ ...assignment, flatId: Number(event.target.value) })}
+            aria-invalid={Boolean(flatError)}
+            onChange={event => {
+              setFlatError('');
+              onChange({ ...assignment, flatId: Number(event.target.value) });
+            }}
           >
             <option value="" disabled>Select a vacant flat</option>
             {availableFlats.map(flat => <option key={flat.id} value={flat.id}>{flat.number} · Floor {flat.floor}</option>)}
           </select>
+          {flatError && <span className="field-error" role="alert">{flatError}</span>}
         </label>
         <label>Verified tenant account email
           <input

@@ -32,8 +32,11 @@ export const acceptInvite = (email: string, code: string): Promise<AxiosResponse
   return commonAxios.post<LoginResponse>(AUTH_API_ENDPOINTS.INVITE_ACCEPT, { email, code });
 };
 
-export const setNewPassword = (password: string) => {
-  return appAxios.put(AUTH_API_ENDPOINTS.PASSWORD, { password });
+export const setNewPassword = (password: string, currentPassword?: string) => {
+  return appAxios.put(
+    AUTH_API_ENDPOINTS.PASSWORD,
+    currentPassword ? { password, currentPassword } : { password },
+  );
 };
 
 export const refreshToken = (): Promise<AxiosResponse<LoginResponse>> => {

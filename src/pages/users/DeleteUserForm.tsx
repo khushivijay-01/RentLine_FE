@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import AppIcon from '../../components/icons/AppIcon';
 
 type DeleteUserFormProps = {
-  onSubmit: (emailOrId: string) => Promise<void>;
+  onSubmit: (emailOrId: string) => Promise<boolean>;
 };
 
 const DeleteUserForm = ({ onSubmit }: DeleteUserFormProps): JSX.Element => {
@@ -10,8 +10,10 @@ const DeleteUserForm = ({ onSubmit }: DeleteUserFormProps): JSX.Element => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    await onSubmit(emailOrId);
-    setEmailOrId('');
+    const saved = await onSubmit(emailOrId);
+    if (saved) {
+      setEmailOrId('');
+    }
   };
 
   return (

@@ -8,7 +8,6 @@ export const getBuildingData = (filters: BuildingFilters) =>
   appAxios.get<BuildingData>(BUILDING_API_ENDPOINTS.BUILDING, { params: filters });
 export const createBuilding = (request: BuildingRequest) => appAxios.post(BUILDING_API_ENDPOINTS.BUILDING, request);
 export const updateBuilding = (id: number, request: BuildingRequest) => appAxios.put(`${BUILDING_API_ENDPOINTS.BUILDING}/${id}`, request);
-export const deleteBuilding = (id: number) => appAxios.delete(`${BUILDING_API_ENDPOINTS.BUILDING}/${id}`);
 export const createFlat = (request: FlatRequest) => appAxios.post(BUILDING_API_ENDPOINTS.FLATS, request);
 export const updateFlat = (id: number, request: FlatRequest) => appAxios.put(`${BUILDING_API_ENDPOINTS.FLATS}/${id}`, request);
 export const deleteFlat = (id: number) => appAxios.delete(`${BUILDING_API_ENDPOINTS.FLATS}/${id}`);

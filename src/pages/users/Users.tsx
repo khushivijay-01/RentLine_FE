@@ -40,8 +40,10 @@ const Users = (): JSX.Element => {
       const { data } = await command();
       setMessage(data.message);
       await loadUsers();
+      return true;
     } catch (caught) {
       setError(readApiMessage(caught, fallback));
+      return false;
     }
   };
 

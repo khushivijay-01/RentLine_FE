@@ -3,7 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { storeUserProfile } from '../../redux/reducers/userSlice';
 import { getProfile } from '../../api/userApi';
-import { handleUnauthorizedUser } from '../../services/auth.service';
+import { handleUnauthorizedUser, passwordSetupPath, signOutUser } from '../../services/auth.service';
 import { ROUTE_PATHS } from '../../constants/routePaths';
 
 type AuthWrapperProps = {
@@ -14,6 +14,7 @@ const AuthWrapper: FC<AuthWrapperProps> = ({ children }) => {
   const token = useAppSelector(state => state.auth.token);
   const dispatch = useAppDispatch();
   const [loading, setLoading] = useState(true);
+  const setupPath = passwordSetupPath();
 
   useEffect(() => {
     const load = async () => {
@@ -23,7 +24,8 @@ const AuthWrapper: FC<AuthWrapperProps> = ({ children }) => {
           const { data } = await getProfile();
           dispatch(storeUserProfile(data));
         } catch {
-          dispatch(storeUserProfile(null));
+          await signOutUser();
+          return;
         }
       }
       setLoading(false);
@@ -38,6 +40,10 @@ const AuthWrapper: FC<AuthWrapperProps> = ({ children }) => {
 
   if (!token) {
     return <Navigate to={ROUTE_PATHS.SIGN_IN} replace />;
+  }
+
+  if (setupPath) {
+    return <Navigate to={setupPath} replace />;
   }
 
   return <>{children}</>;

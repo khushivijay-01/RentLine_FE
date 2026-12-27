@@ -5,25 +5,34 @@ import { PASSWORD_RULE } from '../../constants/common';
 import { ROUTE_PATHS } from '../../constants/routePaths';
 import { signOutUser } from '../../services/auth.service';
 import { readApiMessage } from '../../utils/apiError';
+import { validatePassword } from '../../utils/passwordValidation';
 
 const ChangePassword = (): JSX.Element => {
+  const [currentPassword, setCurrentPassword] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (password !== confirmPassword) {
-      setError('Password and confirm password must match.');
+    const errors = validatePassword(password, confirmPassword);
+    if (!currentPassword) {
+      errors.currentPassword = 'Current password is required.';
+    }
+    if (Object.keys(errors).length) {
+      setFieldErrors(errors);
+      setError('');
       return;
     }
 
     setBusy(true);
     setError('');
+    setFieldErrors({});
     try {
-      await setNewPassword(password);
+      await setNewPassword(password, currentPassword);
       await signOutUser();
       navigate(ROUTE_PATHS.SIGN_IN);
     } catch (caught) {
@@ -39,15 +48,40 @@ const ChangePassword = (): JSX.Element => {
       <p className="subheader">{PASSWORD_RULE}</p>
       <form onSubmit={handleSubmit}>
         <label>
+          Current password
+          <input
+            type="password"
+            value={currentPassword}
+            onChange={event => { setCurrentPassword(event.target.value); setFieldErrors({}); }}
+            required
+            aria-invalid={!!fieldErrors.currentPassword}
+          />
+          {fieldErrors.currentPassword && <span className="field-error">{fieldErrors.currentPassword}</span>}
+        </label>
+        <label>
           New password
-          <input type="password" value={password} onChange={event => setPassword(event.target.value)} required />
+          <input
+            type="password"
+            value={password}
+            onChange={event => { setPassword(event.target.value); setFieldErrors({}); }}
+            required
+            aria-invalid={!!fieldErrors.password}
+          />
+          {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
         </label>
         <label>
           Confirm password
-          <input type="password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required />
+          <input
+            type="password"
+            value={confirmPassword}
+            onChange={event => { setConfirmPassword(event.target.value); setFieldErrors({}); }}
+            required
+            aria-invalid={!!fieldErrors.confirmPassword}
+          />
+          {fieldErrors.confirmPassword && <span className="field-error">{fieldErrors.confirmPassword}</span>}
         </label>
         {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={busy || !password}>
+        <button type="submit" disabled={busy || !currentPassword || !password}>
           Update password
         </button>
       </form>

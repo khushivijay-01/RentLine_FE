@@ -4,7 +4,7 @@ import AppIcon from '../../components/icons/AppIcon';
 
 type ChangeRoleFormProps = {
   actorRole: string;
-  onSubmit: (email: string, role: string) => Promise<void>;
+  onSubmit: (email: string, role: string) => Promise<boolean>;
 };
 
 const ChangeRoleForm = ({ actorRole, onSubmit }: ChangeRoleFormProps): JSX.Element => {

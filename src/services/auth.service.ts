@@ -5,10 +5,12 @@ import {
   clearLocalData,
   getLocalAccessToken,
   getLocalRefreshTokenExpiry,
+  getPasswordSetup,
   setLocalAccessToken,
   setLocalRefreshToken,
   setLocalRefreshTokenExpiry,
   setLocalUser,
+  setPasswordSetup,
 } from '../utils/localStorageHandler';
 import { LoginResponse, SignInFormData } from '../types/auth.interfaces';
 import { logout, refreshToken, signIn } from '../api/authApi';
@@ -17,11 +19,15 @@ import { localStorageConstants } from '../constants/localStorage.constants';
 import { decodeJwtToken } from '../utils/decodeJwtToken';
 
 export const persistLogin = (data: LoginResponse, email: string, rememberMe: boolean) => {
+  const setup = getPasswordSetup();
   clearLocalData();
   setLocalAccessToken(data.token, rememberMe);
   setLocalUser(data.userId, email, rememberMe);
   setLocalRefreshToken(data.refreshToken, rememberMe);
   setLocalRefreshTokenExpiry(data.refreshTokenExpiry, rememberMe);
+  if (setup === 'reset' || setup === 'invite') {
+    setPasswordSetup(setup);
+  }
   store.dispatch(storeAppAuth(data));
 };
 
@@ -43,31 +49,45 @@ export const signOutUser = async () => {
   window.location.href = ROUTE_PATHS.SIGN_IN;
 };
 
+export const passwordSetupPath = () => {
+  const setup = getPasswordSetup();
+  if (setup === 'invite') {
+    return ROUTE_PATHS.CREATE_PASSWORD;
+  }
+  if (setup === 'reset') {
+    return ROUTE_PATHS.RESET_PASSWORD;
+  }
+  return null;
+};
+
 export const handleUnauthorizedUser = async () => {
   if (!isAccessTokenExpired()) {
     return;
   }
 
-  if (isRefreshTokenExpired()) {
+  const nextToken = await refreshSession();
+  if (!nextToken) {
     await signOutUser();
-    return;
   }
-
-  await refreshAccessToken();
 };
 
-const refreshAccessToken = async () => {
+export const refreshSession = async (): Promise<string | null> => {
+  if (isRefreshTokenExpired()) {
+    return null;
+  }
+
   try {
     const { data } = await refreshToken();
     if (data?.token && data?.refreshToken && data?.refreshTokenExpiry) {
       const staySignedIn = !!localStorage.getItem(localStorageConstants.USER);
       persistLogin(data, data.email, staySignedIn);
-    } else {
-      await signOutUser();
+      return data.token;
     }
   } catch {
-    await signOutUser();
+    return null;
   }
+
+  return null;
 };
 
 const isAccessTokenExpired = () => {
@@ -76,8 +96,12 @@ const isAccessTokenExpired = () => {
     return true;
   }
 
-  const { exp } = decodeJwtToken(accessToken);
-  return new Date(exp * 1000) <= new Date();
+  const payload = decodeJwtToken(accessToken);
+  if (!payload || typeof payload.exp !== 'number') {
+    return true;
+  }
+
+  return new Date(payload.exp * 1000) <= new Date();
 };
 
 const isRefreshTokenExpired = () => {

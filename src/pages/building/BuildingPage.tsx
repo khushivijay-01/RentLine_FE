@@ -16,6 +16,7 @@ import { readApiMessage } from '../../utils/apiError';
 import { isFlatNumberTaken, nextFlatNumber } from '../../utils/flatNumbering';
 import { DEFAULT_DUE_DAY, DEFAULT_FEE_AMOUNT, DEFAULT_GRACE_DAYS, DEFAULT_TIME_ZONE, FEE_TYPE_FIXED } from '../../constants/building';
 import { BuildingRequest, BuildingStaffView, BuildingView, FlatRequest, FlatView } from '../../types/building.interfaces';
+import { parsePositiveAmount } from '../../utils/amountValidation';
 import BuildingSettingsForm from './BuildingSettingsForm';
 import BuildingStaffPanel from './BuildingStaffPanel';
 import FlatEditorForm from './FlatEditorForm';
@@ -37,6 +38,8 @@ const BuildingPage = (): JSX.Element => {
   const [allFlats, setAllFlats] = useState<FlatView[]>([]);
   const [buildingForm, setBuildingForm] = useState<BuildingRequest>(emptyBuilding);
   const [flatForm, setFlatForm] = useState<FlatRequest>(emptyFlat);
+  const [rentInput, setRentInput] = useState('');
+  const [rentError, setRentError] = useState('');
   const [editingFlatId, setEditingFlatId] = useState<number | null>(null);
   const [flatNumberEdited, setFlatNumberEdited] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -93,13 +96,12 @@ const BuildingPage = (): JSX.Element => {
 
   const duplicateNumber = isFlatNumberTaken(flatForm.number, allFlats, editingFlatId);
 
-  const saveBuilding = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const saveBuilding = async (request: BuildingRequest) => {
     const isEditing = Boolean(building);
     setBusy(true); setError(''); setFeedback(null);
     try {
-      if (building) await updateBuilding(building.id, buildingForm);
-      else await createBuilding(buildingForm);
+      if (building) await updateBuilding(building.id, request);
+      else await createBuilding(request);
       setFeedback({ kind: 'success', title: isEditing ? 'Settings saved' : 'Building created', message: isEditing ? 'Your building settings have been updated.' : 'Your building is ready. You can now add flats.' });
       await load();
     } catch (caught) { setFeedback({ kind: 'error', title: 'Could not save settings', message: readApiMessage(caught, 'Could not save building settings.') }); }
@@ -112,13 +114,20 @@ const BuildingPage = (): JSX.Element => {
       setFeedback({ kind: 'error', title: 'Flat number already exists', message: `${flatForm.number.trim()} is already in use. Choose another number.` });
       return;
     }
+    const monthlyRent = parsePositiveAmount(rentInput);
+    if (monthlyRent == null) {
+      setRentError('Enter a monthly rent greater than zero.');
+      return;
+    }
+    const request = { ...flatForm, monthlyRent };
     const isEditing = editingFlatId !== null;
+    setRentError('');
     setBusy(true); setError(''); setFeedback(null);
     try {
-      if (editingFlatId === null) await createFlat(flatForm);
-      else await updateFlat(editingFlatId, flatForm);
+      if (editingFlatId === null) await createFlat(request);
+      else await updateFlat(editingFlatId, request);
       setFeedback({ kind: 'success', title: isEditing ? 'Flat updated' : 'Flat added', message: isEditing ? `Flat ${flatForm.number} has been updated.` : `Flat ${flatForm.number} has been added.` });
-      setFlatForm(emptyFlat); setEditingFlatId(null);
+      setFlatForm(emptyFlat); setRentInput(''); setEditingFlatId(null);
       setFlatNumberEdited(false);
       await load();
     } catch (caught) { setFeedback({ kind: 'error', title: 'Could not save flat', message: readApiMessage(caught, 'Could not save the flat.') }); }
@@ -186,7 +195,7 @@ const BuildingPage = (): JSX.Element => {
         form={buildingForm}
         busy={busy}
         onChange={setBuildingForm}
-        onSubmit={event => void saveBuilding(event)}
+        onSubmit={request => void saveBuilding(request)}
       />
 
       {building && <>
@@ -201,14 +210,16 @@ const BuildingPage = (): JSX.Element => {
         <FlatEditorForm
           formRef={flatFormRef}
           form={flatForm}
+          rentInput={rentInput}
+          rentError={rentError}
           editing={editingFlatId !== null}
           duplicateNumber={duplicateNumber}
           busy={busy}
           onFloorChange={floor => { setFlatNumberEdited(false); setFlatForm({ ...flatForm, floor }); }}
           onNumberChange={number => { setFlatNumberEdited(true); setFlatForm({ ...flatForm, number }); }}
-          onRentChange={monthlyRent => setFlatForm({ ...flatForm, monthlyRent })}
+          onRentChange={monthlyRent => { setRentInput(monthlyRent); setRentError(''); }}
           onSubmit={event => void saveFlat(event)}
-          onCancel={() => { setEditingFlatId(null); setFlatForm(emptyFlat); setFlatNumberEdited(false); }}
+          onCancel={() => { setEditingFlatId(null); setFlatForm(emptyFlat); setRentInput(''); setRentError(''); setFlatNumberEdited(false); }}
         />
         <FlatList
           flats={flats}
@@ -224,7 +235,7 @@ const BuildingPage = (): JSX.Element => {
           onSortChange={sort => setFilters(current => ({ ...current, sort }))}
           onApplyFilters={applyFilters}
           onClearFilters={() => { setSearchInput(''); setCreatedFromInput(''); setCreatedToInput(''); setFilters(current => ({ ...current, search: '', createdFrom: '', createdTo: '' })); }}
-          onEdit={flat => { setEditingFlatId(flat.id); setFlatForm({ floor: flat.floor, number: flat.number, monthlyRent: flat.monthlyRent }); setError(''); }}
+          onEdit={flat => { setEditingFlatId(flat.id); setFlatForm({ floor: flat.floor, number: flat.number, monthlyRent: flat.monthlyRent }); setRentInput(String(flat.monthlyRent)); setRentError(''); setError(''); }}
           onDelete={flat => setFeedback({ kind: 'confirm-delete', flat })}
         />
       </>}

@@ -5,6 +5,7 @@ import { ROUTE_PATHS } from '../../constants/routePaths';
 import { RETURN_TO_SIGN_IN } from '../../constants/common';
 import { transientAuth } from '../../api/authApi';
 import { persistLogin } from '../../services/auth.service';
+import { setPasswordSetup } from '../../utils/localStorageHandler';
 import { readApiMessage } from '../../utils/apiError';
 
 const ForgotPasswordCode = (): JSX.Element => {
@@ -22,6 +23,7 @@ const ForgotPasswordCode = (): JSX.Element => {
     try {
       const { data } = await transientAuth(email, code);
       persistLogin(data, email, false);
+      setPasswordSetup('reset');
       navigate(ROUTE_PATHS.RESET_PASSWORD);
     } catch (caught) {
       setError(readApiMessage(caught, 'The reset code is invalid or expired.'));

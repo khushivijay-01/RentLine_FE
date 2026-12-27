@@ -3,6 +3,44 @@ import { PHONE_DIGIT_COUNT } from '../constants/common';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = new RegExp(`^\\d{${PHONE_DIGIT_COUNT}}$`);
 
+export const emailError = (email: string): string | undefined => {
+  if (!EMAIL_PATTERN.test(email.trim())) {
+    return 'Enter a valid email address.';
+  }
+
+  return undefined;
+};
+
+export const phoneError = (phone: string): string | undefined => {
+  if (!PHONE_PATTERN.test(phone.trim())) {
+    return 'Phone number must contain exactly 10 digits.';
+  }
+
+  return undefined;
+};
+
+export const passwordError = (password: string): string | undefined => {
+  if (password.length < 12) return 'Password must be at least 12 characters.';
+  if (password.length > 64) return 'Password must be no more than 64 characters.';
+  if (!/[A-Z]/.test(password)) return 'Password must include at least one uppercase letter.';
+  if (!/[a-z]/.test(password)) return 'Password must include at least one lowercase letter.';
+  if (!/[0-9]/.test(password)) return 'Password must include at least one number.';
+  if (!/[@$!#%*?&]/.test(password)) return 'Password must include at least one of @$!#%*?&.';
+  return undefined;
+};
+
+export const validatePassword = (password: string, confirmPassword: string): Record<string, string> => {
+  const errors: Record<string, string> = {};
+  const nextPasswordError = passwordError(password);
+  if (nextPasswordError) {
+    errors.password = nextPasswordError;
+  }
+  if (password !== confirmPassword) {
+    errors.confirmPassword = 'Password and confirm password must match.';
+  }
+  return errors;
+};
+
 export const validateSignup = (fields: {
   firstName: string;
   lastName: string;
@@ -14,17 +52,11 @@ export const validateSignup = (fields: {
   const errors: Record<string, string> = {};
   if (!fields.firstName.trim()) errors.firstName = 'First name is required.';
   if (!fields.lastName.trim()) errors.lastName = 'Last name is required.';
-  if (!EMAIL_PATTERN.test(fields.email.trim())) errors.email = 'Enter a valid email address.';
-  if (!PHONE_PATTERN.test(fields.phone.trim())) errors.phone = 'Phone number must contain exactly 10 digits.';
-  if (fields.password.length < 12) errors.password = 'Password must be at least 12 characters.';
-  else if (fields.password.length > 64) errors.password = 'Password must be no more than 64 characters.';
-  else if (!/[A-Z]/.test(fields.password)) errors.password = 'Password must include at least one uppercase letter.';
-  else if (!/[a-z]/.test(fields.password)) errors.password = 'Password must include at least one lowercase letter.';
-  else if (!/[0-9]/.test(fields.password)) errors.password = 'Password must include at least one number.';
-  else if (!/[@$!#%*?&]/.test(fields.password)) errors.password = 'Password must include at least one of @$!#%*?&.';
-  if (fields.password !== fields.confirmPassword) {
-    errors.confirmPassword = 'Password and confirm password must match.';
-  }
+  const nextEmailError = emailError(fields.email);
+  if (nextEmailError) errors.email = nextEmailError;
+  const nextPhoneError = phoneError(fields.phone);
+  if (nextPhoneError) errors.phone = nextPhoneError;
+  Object.assign(errors, validatePassword(fields.password, fields.confirmPassword));
   return errors;
 };
 

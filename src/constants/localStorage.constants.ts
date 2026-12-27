@@ -3,4 +3,5 @@ export const localStorageConstants = {
   REFRESH_TOKEN_EXPIRY: 'refreshTokenExpiry',
   ACCESS_TOKEN: 'accessToken',
   USER: 'user',
+  PASSWORD_SETUP: 'passwordSetup',
 };

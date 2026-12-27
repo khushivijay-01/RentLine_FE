@@ -5,6 +5,7 @@ import { ROUTE_PATHS } from '../../constants/routePaths';
 import { RETURN_TO_SIGN_IN } from '../../constants/common';
 import { acceptInvite } from '../../api/authApi';
 import { persistLogin } from '../../services/auth.service';
+import { setPasswordSetup } from '../../utils/localStorageHandler';
 import { readApiMessage } from '../../utils/apiError';
 
 const InvitationToken = (): JSX.Element => {
@@ -22,6 +23,7 @@ const InvitationToken = (): JSX.Element => {
     try {
       const { data } = await acceptInvite(email, code);
       persistLogin(data, email, false);
+      setPasswordSetup('invite');
       navigate(ROUTE_PATHS.CREATE_PASSWORD);
     } catch (caught) {
       setError(readApiMessage(caught, 'The invitation code is invalid or expired.'));

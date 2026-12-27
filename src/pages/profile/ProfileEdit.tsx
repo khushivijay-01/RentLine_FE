@@ -6,6 +6,7 @@ import { getProfile, updateProfile } from '../../api/userApi';
 import { PHONE_DIGIT_COUNT } from '../../constants/common';
 import { ROUTE_PATHS } from '../../constants/routePaths';
 import { readApiMessage } from '../../utils/apiError';
+import { phoneError } from '../../utils/passwordValidation';
 
 const ProfileEdit = (): JSX.Element => {
   const profile = useAppSelector(state => state.user.profile);
@@ -15,6 +16,7 @@ const ProfileEdit = (): JSX.Element => {
   const [lastName, setLastName] = useState(profile?.lastName ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     if (profile) {
@@ -26,7 +28,19 @@ const ProfileEdit = (): JSX.Element => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    const errors: Record<string, string> = {};
+    if (!firstName.trim()) errors.firstName = 'First name is required.';
+    if (!lastName.trim()) errors.lastName = 'Last name is required.';
+    const nextPhoneError = phoneError(phone);
+    if (nextPhoneError) errors.phone = nextPhoneError;
+    if (Object.keys(errors).length) {
+      setFieldErrors(errors);
+      setError('');
+      return;
+    }
+
     setError('');
+    setFieldErrors({});
     try {
       await updateProfile({ firstName, lastName, phone });
       const refreshed = await getProfile();
@@ -43,15 +57,18 @@ const ProfileEdit = (): JSX.Element => {
       <form onSubmit={handleSubmit}>
         <label>
           First name
-          <input value={firstName} onChange={event => setFirstName(event.target.value)} required />
+          <input value={firstName} onChange={event => { setFirstName(event.target.value); setFieldErrors({}); }} required aria-invalid={!!fieldErrors.firstName} />
+          {fieldErrors.firstName && <span className="field-error">{fieldErrors.firstName}</span>}
         </label>
         <label>
           Last name
-          <input value={lastName} onChange={event => setLastName(event.target.value)} required />
+          <input value={lastName} onChange={event => { setLastName(event.target.value); setFieldErrors({}); }} required aria-invalid={!!fieldErrors.lastName} />
+          {fieldErrors.lastName && <span className="field-error">{fieldErrors.lastName}</span>}
         </label>
         <label>
           Phone
-          <input value={phone} onChange={event => setPhone(event.target.value)} required maxLength={PHONE_DIGIT_COUNT} />
+          <input value={phone} onChange={event => { setPhone(event.target.value); setFieldErrors({}); }} required maxLength={PHONE_DIGIT_COUNT} aria-invalid={!!fieldErrors.phone} />
+          {fieldErrors.phone && <span className="field-error">{fieldErrors.phone}</span>}
         </label>
         {error && <p className="error">{error}</p>}
         <button type="submit">Save profile</button>

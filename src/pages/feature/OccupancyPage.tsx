@@ -174,6 +174,11 @@ const OccupancyPage = (): JSX.Element => {
 
   const assignDirectly = (event: FormEvent) => {
     event.preventDefault();
+    if (!directAssignment.flatId) {
+      setFeedback({ tone: 'error', title: 'Flat required', message: 'Select a vacant flat before assigning a tenant.' });
+      return;
+    }
+
     void (async () => {
       const saved = await runAction(
         () => directAssignTenant({ ...directAssignment, tenantEmail: directAssignment.tenantEmail.trim() }),
