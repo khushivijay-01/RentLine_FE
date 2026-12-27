@@ -1,0 +1,12 @@
+export const FEE_TYPE_FIXED = 'FIXED';
+export const FEE_TYPE_PERCENT = 'PERCENT';
+export const DEFAULT_TIME_ZONE = 'Asia/Kolkata';
+export const DEFAULT_DUE_DAY = 5;
+export const DEFAULT_GRACE_DAYS = 3;
+export const DEFAULT_FEE_AMOUNT = 500;
+export const BUILDING_NAME_MAX_LENGTH = 100;
+export const MINIMUM_DUE_DAY = 1;
+export const MAXIMUM_DUE_DAY = 28;
+export const MINIMUM_GRACE_DAYS = 0;
+export const MAXIMUM_GRACE_DAYS = 30;
+export const MAXIMUM_PERCENT_FEE = 100;
