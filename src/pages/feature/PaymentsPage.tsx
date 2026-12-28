@@ -15,6 +15,7 @@ const PERIOD_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const paymentMethodLabel = (method: string): string =>
   PAYMENT_METHODS.find(item => item.value === method)?.label ?? method;
 const isPositiveAmount = (amount: number): boolean => Number.isFinite(amount) && amount > 0;
+const isNonZeroAmount = (amount: number): boolean => Number.isFinite(amount) && amount !== 0;
 
 const PaymentsPage = (): JSX.Element => {
   const [searchParams] = useSearchParams();
@@ -117,8 +118,8 @@ const PaymentsPage = (): JSX.Element => {
 
   const submitAdjustment = (event: FormEvent) => {
     event.preventDefault();
-    if (!isPositiveAmount(adjustmentAmount)) {
-      reject('Enter an adjustment amount greater than zero.');
+    if (!isNonZeroAmount(adjustmentAmount)) {
+      reject('Enter an adjustment amount other than zero.');
       return;
     }
     void runAction(() => recordAdjustment(flatId, adjustmentAmount, reason), 'Adjustment could not be recorded.');
