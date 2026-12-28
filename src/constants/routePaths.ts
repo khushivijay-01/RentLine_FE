@@ -26,5 +26,8 @@ export const ROUTE_PATHS = {
   APP_STATEMENT: '/app/statement',
   APP_GUESTS: '/app/guests',
   APP_GATE: '/app/gate',
+  APP_APPROVED_VISITORS: '/app/approved-visitors',
+  APP_VISITOR_REGISTER: '/app/visitor-register',
   APP_FLAT: '/app/flat',
+  APP_EMAIL_LOG: '/app/email-log',
 };

@@ -6,6 +6,7 @@ import {
   getOccupancy,
   markOccupancyIdentityChecked,
   submitOccupancyApplication,
+  withdrawOccupancyApplication,
 } from '../../api/occupancyApi';
 import { OCCUPANCY_STATUS_PENDING } from '../../constants/occupancy';
 import { ROLE_NAMES } from '../../constants/roles';
@@ -31,6 +32,7 @@ import OccupancyApplicationForm from './occupancy/OccupancyApplicationForm';
 import OccupancyApplications from './occupancy/OccupancyApplications';
 import OccupancyDirectAssignForm, { DirectAssignmentForm } from './occupancy/OccupancyDirectAssignForm';
 import OccupancyResidents from './occupancy/OccupancyResidents';
+import OccupancyVacantFlats from './occupancy/OccupancyVacantFlats';
 
 type Feedback = { tone: 'success' | 'error'; title: string; message: string };
 
@@ -42,6 +44,8 @@ const emptyApplication: OccupancyApplicationRequest = {
   emergencyContactPhone: '',
   occupants: [],
   occupation: '',
+  neededUntil: '',
+  requestedMoveIn: '',
 };
 
 const emptyDirectAssignment = (): DirectAssignmentForm => ({
@@ -57,7 +61,8 @@ const OccupancyPage = (): JSX.Element => {
   const isOwner = role === ROLE_NAMES.OWNER;
   const isManager = role === ROLE_NAMES.MANAGER;
   const isTenant = role === ROLE_NAMES.TENANT;
-  const [data, setData] = useState<OccupancyData>({ availableFlats: [], applications: [], currentOccupancy: [] });
+  const isGuard = role === ROLE_NAMES.GUARD;
+  const [data, setData] = useState<OccupancyData>({ availableFlats: [], vacantFlats: [], applications: [], currentOccupancy: [] });
   const [application, setApplication] = useState<OccupancyApplicationRequest>(emptyApplication);
   const [address, setAddress] = useState<OccupancyAddressFields>(emptyOccupancyAddress);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
@@ -212,6 +217,7 @@ const OccupancyPage = (): JSX.Element => {
 
   const hasCurrentStay = data.currentOccupancy.length > 0;
   const pendingApplications = data.applications.filter(item => item.status === OCCUPANCY_STATUS_PENDING);
+  const tenantHasPendingApplication = isTenant && pendingApplications.length > 0;
   const selectedApplication = data.applications.find(item => item.requestId === selectedApplicationId) ?? null;
 
   return (
@@ -221,7 +227,7 @@ const OccupancyPage = (): JSX.Element => {
         <div>
           <p className="eyebrow">FLAT ALLOCATION</p>
           <h1>Occupancy</h1>
-          <p className="subheader">Available flats, applications, and current residents.</p>
+          <p className="subheader">{isGuard ? 'Occupied flats, vacant flats, tenant names, and tenant phones. Amounts stay hidden.' : 'Available flats, applications, and current residents.'}</p>
         </div>
       </header>
       {error && <p className="error" role="alert">{error}</p>}
@@ -234,7 +240,7 @@ const OccupancyPage = (): JSX.Element => {
         onSubmit={assignDirectly}
       />}
 
-      {(isManager || (isTenant && !hasCurrentStay)) && <OccupancyApplicationForm
+      {!loading && (isManager || (isTenant && !hasCurrentStay && !tenantHasPendingApplication)) && <OccupancyApplicationForm
         isTenant={isTenant}
         isManager={isManager}
         profile={profile}
@@ -254,7 +260,9 @@ const OccupancyPage = (): JSX.Element => {
         onSubmit={event => void submitApplication(event)}
       />}
 
-      <OccupancyResidents residents={data.currentOccupancy} loading={loading} />
+      {isGuard && <OccupancyVacantFlats flats={data.vacantFlats ?? []} loading={loading} />}
+      <OccupancyResidents residents={data.currentOccupancy} loading={loading} showDetails={!isGuard} showPhone={isGuard} />
+      {isManager && data.currentOccupancy.length > 0 && <p className="hint">After move-in, record the deposit on Rent and payments.</p>}
 
       {(isOwner || isManager || isTenant) && <OccupancyApplications
         applications={data.applications}
@@ -276,6 +284,10 @@ const OccupancyPage = (): JSX.Element => {
         onVerifyIdentity={() => verifyIdentity(selectedApplication)}
         onApprove={() => approve(selectedApplication)}
         onDecline={() => decline(selectedApplication)}
+        onWithdraw={() => {
+          setSelectedApplicationId(null);
+          void runAction(() => withdrawOccupancyApplication(selectedApplication.requestId), 'The application could not be withdrawn.');
+        }}
         onClose={() => setSelectedApplicationId(null)}
       />}
 

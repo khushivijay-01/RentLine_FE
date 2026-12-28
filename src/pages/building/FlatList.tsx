@@ -3,6 +3,11 @@ import AppIcon from '../../components/icons/AppIcon';
 import { FlatView } from '../../types/building.interfaces';
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const furnishingLabel = (furnishing: FlatView['furnishing']): string => ({
+  UNFURNISHED: 'Unfurnished',
+  SEMI_FURNISHED: 'Semi-furnished',
+  FULLY_FURNISHED: 'Fully furnished',
+}[furnishing]);
 
 type FlatFilters = {
   search: string;
@@ -62,6 +67,8 @@ const FlatList = ({
         <div className="flat-card-grid">{flats.map(flat => <article className="flat-card" key={flat.id}>
           <div className="flat-card-top"><span className="flat-floor">Floor {flat.floor}</span><span className="flat-created">Added {new Date(flat.createdAt).toLocaleDateString()}</span></div>
           <h3>Flat {flat.number}</h3><p className="flat-rent">{currency.format(flat.monthlyRent)} <span>/ month</span></p>
+          <p className="flat-furnishing">{furnishingLabel(flat.furnishing)}</p>
+          {flat.description && <p className="flat-description">{flat.description}</p>}
           <p className="flat-modified">Updated {new Date(flat.modifiedAt).toLocaleDateString()}</p>
           <div className="flat-actions"><button type="button" className="secondary" disabled={busy} onClick={() => onEdit(flat)}>Edit</button><button type="button" className="danger-button" disabled={busy} onClick={() => onDelete(flat)}>Delete</button></div>
         </article>)}</div>}

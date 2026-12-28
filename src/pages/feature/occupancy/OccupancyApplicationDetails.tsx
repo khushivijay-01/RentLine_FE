@@ -2,7 +2,7 @@ import FeedbackModal from '../../../components/feedback-modal/FeedbackModal';
 import { IDENTITY_STATUS_VERIFIED, OCCUPANCY_NOTE_MAX_LENGTH, OCCUPANCY_STATUS_PENDING } from '../../../constants/occupancy';
 import { OccupancyApplication } from '../../../types/occupancy.interfaces';
 import { localToday } from '../../../utils/localDate';
-import { identityStatusLabel } from '../../../utils/occupancyLabels';
+import { identityStatusLabel, stayDateLabel } from '../../../utils/occupancyLabels';
 
 type OccupancyApplicationDetailsProps = {
   application: OccupancyApplication;
@@ -17,6 +17,7 @@ type OccupancyApplicationDetailsProps = {
   onVerifyIdentity: () => void;
   onApprove: () => void;
   onDecline: () => void;
+  onWithdraw: () => void;
   onClose: () => void;
 };
 
@@ -33,6 +34,7 @@ const OccupancyApplicationDetails = ({
   onVerifyIdentity,
   onApprove,
   onDecline,
+  onWithdraw,
   onClose,
 }: OccupancyApplicationDetailsProps): JSX.Element => {
   return (
@@ -54,6 +56,8 @@ const OccupancyApplicationDetails = ({
           <div><dt>Flat</dt><dd>{application.flatNumber} · Floor {application.floor}</dd></div>
           <div><dt>Date of birth</dt><dd>{application.dateOfBirth || 'Not provided'}</dd></div>
           <div><dt>Occupation</dt><dd>{application.occupation || 'Not provided'}</dd></div>
+          <div><dt>Move-in date</dt><dd>{stayDateLabel(application.requestedMoveIn)}</dd></div>
+          <div><dt>Needed until</dt><dd>{stayDateLabel(application.neededUntil)}</dd></div>
           <div className="application-detail-wide"><dt>Address</dt><dd>{application.address || 'Not provided'}</dd></div>
           <div><dt>Emergency contact</dt><dd>{application.emergencyContactName ? `${application.emergencyContactName} · ${application.emergencyContactPhone}` : 'Not provided'}</dd></div>
           <div className="application-detail-wide"><dt>Other occupants</dt><dd>{application.occupants.length ? application.occupants.map(person => `${person.name} (${person.relationship}${person.age === null ? '' : `, age ${person.age}`})`).join(', ') : 'None listed'}</dd></div>
@@ -76,6 +80,7 @@ const OccupancyApplicationDetails = ({
           </label>
           <button type="button" className="danger-button" disabled={busy} onClick={onDecline}>Decline application</button>
         </div>}
+        {application.status === OCCUPANCY_STATUS_PENDING && <button type="button" className="secondary" disabled={busy} onClick={onWithdraw}>Withdraw application</button>}
       </div>}
     />
   );

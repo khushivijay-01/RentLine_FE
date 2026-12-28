@@ -18,17 +18,19 @@ const AuthWrapper: FC<AuthWrapperProps> = ({ children }) => {
 
   useEffect(() => {
     const load = async () => {
-      await handleUnauthorizedUser();
-      if (token) {
-        try {
-          const { data } = await getProfile();
-          dispatch(storeUserProfile(data));
-        } catch {
-          await signOutUser();
-          return;
+      try {
+        await handleUnauthorizedUser();
+        if (token) {
+          try {
+            const { data } = await getProfile();
+            dispatch(storeUserProfile(data));
+          } catch {
+            await signOutUser();
+          }
         }
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     load();

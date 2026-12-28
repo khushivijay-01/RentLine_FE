@@ -1,4 +1,4 @@
-import { EMAIL_PATTERN, MAX_OCCUPANT_AGE, MIN_OCCUPANT_AGE, PHONE_PATTERN } from '../constants/occupancy';
+import { EMAIL_PATTERN, MAX_OCCUPANT_AGE, MIN_OCCUPANT_AGE, PHONE_PATTERN, STAY_DATE_NOT_DECIDED } from '../constants/occupancy';
 import { OccupancyApplicationRequest } from '../types/occupancy.interfaces';
 import { localToday } from './localDate';
 
@@ -52,6 +52,16 @@ export const validateOccupancyApplication = (
     errors.emergencyContactPhone = 'Enter a 10-digit phone number.';
   }
   if (!application.occupation.trim()) errors.occupation = 'Occupation is required.';
+  const moveInError = stayDateError(application.requestedMoveIn, 'Enter the requested move-in date, or choose not decided.');
+  if (moveInError) errors.requestedMoveIn = moveInError;
+  const neededUntilError = stayDateError(application.neededUntil, 'Enter the date the flat is needed until, or choose not decided.');
+  if (neededUntilError) errors.neededUntil = neededUntilError;
+  if (!moveInError && !neededUntilError
+    && application.requestedMoveIn !== STAY_DATE_NOT_DECIDED
+    && application.neededUntil !== STAY_DATE_NOT_DECIDED
+    && application.neededUntil < application.requestedMoveIn) {
+    errors.neededUntil = 'Needed until must be on or after the requested move-in date.';
+  }
   if (isManager && !tenantEmail.trim()) errors.tenantEmail = 'Tenant account email is required.';
   else if (isManager && !EMAIL_PATTERN.test(tenantEmail.trim())) errors.tenantEmail = 'Enter a valid email address.';
 
@@ -64,4 +74,11 @@ export const validateOccupancyApplication = (
   });
 
   return errors;
+};
+
+const stayDateError = (value: string, emptyMessage: string): string => {
+  if (!value.trim()) return emptyMessage;
+  if (value === STAY_DATE_NOT_DECIDED) return '';
+  if (value < localToday()) return 'Choose today or a later date.';
+  return '';
 };

@@ -6,12 +6,18 @@ import {
   MIN_OCCUPANT_AGE,
   OCCUPANT_NAME_MAX_LENGTH,
   OCCUPANT_RELATIONSHIP_MAX_LENGTH,
+  STAY_DATE_NOT_DECIDED,
 } from '../../../constants/occupancy';
 import { AvailableFlat, OccupancyApplicationRequest, OtherOccupant } from '../../../types/occupancy.interfaces';
 import { localToday } from '../../../utils/localDate';
 import { OccupancyAddressFields } from '../../../utils/occupancyValidation';
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const furnishingLabel = (furnishing: AvailableFlat['furnishing']): string => ({
+  UNFURNISHED: 'Unfurnished',
+  SEMI_FURNISHED: 'Semi-furnished',
+  FULLY_FURNISHED: 'Fully furnished',
+}[furnishing]);
 
 type AccountDetails = {
   firstName?: string;
@@ -59,13 +65,15 @@ const OccupancyApplicationForm = ({
   onRemoveOccupant,
   onSubmit,
 }: OccupancyApplicationFormProps): JSX.Element => {
+  const selectedFlat = availableFlats.find(flat => flat.id === application.flatId);
+
   return (
     <section className="card occupancy-application">
       <div className="dashboard-section-heading">
         <span className="section-icon"><AppIcon name="building" /></span>
         <div>
           <h2>{isTenant ? 'Apply for an available flat' : 'Request a flat for a tenant'}</h2>
-          <p className="subheader">The owner reviews the application and approves or declines it.</p>
+          <p className="subheader">The owner reviews the application and approves or declines it. A flat is not reserved until approved.</p>
         </div>
       </div>
       {availableFlats.length === 0 ? <p className="empty-state">There are no vacant flats to apply for right now.</p> :
@@ -88,10 +96,19 @@ const OccupancyApplicationForm = ({
           <label><span>Available flat <span className="required-mark" aria-hidden="true">*</span></span>
             <select required value={application.flatId || ''} aria-invalid={Boolean(validationErrors.flatId)} onChange={event => { onApplicationChange({ ...application, flatId: Number(event.target.value) }); onClearError('flatId'); }}>
               <option value="" disabled>Select a vacant flat</option>
-              {availableFlats.map(flat => <option key={flat.id} value={flat.id}>{flat.number} · Floor {flat.floor} · {currency.format(flat.monthlyRent)}/month</option>)}
+              {availableFlats.map(flat => <option key={flat.id} value={flat.id}>{flat.number} · Floor {flat.floor} · {currency.format(flat.monthlyRent)}/month · {furnishingLabel(flat.furnishing)}</option>)}
             </select>
             {validationErrors.flatId && <span className="field-error">{validationErrors.flatId}</span>}
           </label>
+          {selectedFlat && <article className="available-flat-preview occupancy-wide-field">
+            <div className="available-flat-preview-heading">
+              <div><span className="eyebrow">AVAILABLE FLAT</span><h3>{selectedFlat.number} · Floor {selectedFlat.floor}</h3></div>
+              <strong>{currency.format(selectedFlat.monthlyRent)}<small> / month</small></strong>
+            </div>
+            <span className="flat-furnishing">{furnishingLabel(selectedFlat.furnishing)}</span>
+            <p>{selectedFlat.description || 'No additional description provided.'}</p>
+            <small>Applications do not reserve this flat. If another application is approved first, this request will be closed and the flat will no longer be available.</small>
+          </article>}
           <label><span>Date of birth <span className="required-mark" aria-hidden="true">*</span></span>
             <input type="date" required max={localToday()} value={application.dateOfBirth} aria-invalid={Boolean(validationErrors.dateOfBirth)} onChange={event => { onApplicationChange({ ...application, dateOfBirth: event.target.value }); onClearError('dateOfBirth'); }} />
             {validationErrors.dateOfBirth && <span className="field-error">{validationErrors.dateOfBirth}</span>}
@@ -133,6 +150,18 @@ const OccupancyApplicationForm = ({
             <input required maxLength={OCCUPANT_NAME_MAX_LENGTH} value={application.occupation} aria-invalid={Boolean(validationErrors.occupation)} onChange={event => { onApplicationChange({ ...application, occupation: event.target.value }); onClearError('occupation'); }} />
             {validationErrors.occupation && <span className="field-error">{validationErrors.occupation}</span>}
           </label>
+          <fieldset className="stay-date-field">
+            <legend>Move-in date <span className="required-mark" aria-hidden="true">*</span></legend>
+            <input type="date" min={localToday()} disabled={application.requestedMoveIn === STAY_DATE_NOT_DECIDED} value={application.requestedMoveIn === STAY_DATE_NOT_DECIDED ? '' : application.requestedMoveIn} aria-invalid={Boolean(validationErrors.requestedMoveIn)} onChange={event => { onApplicationChange({ ...application, requestedMoveIn: event.target.value }); onClearError('requestedMoveIn'); }} />
+            <label className="stay-date-undecided"><input type="checkbox" checked={application.requestedMoveIn === STAY_DATE_NOT_DECIDED} onChange={event => { onApplicationChange({ ...application, requestedMoveIn: event.target.checked ? STAY_DATE_NOT_DECIDED : '' }); onClearError('requestedMoveIn'); }} /> Not decided</label>
+            {validationErrors.requestedMoveIn && <span className="field-error">{validationErrors.requestedMoveIn}</span>}
+          </fieldset>
+          <fieldset className="stay-date-field">
+            <legend>Needed until <span className="required-mark" aria-hidden="true">*</span></legend>
+            <input type="date" min={localToday()} disabled={application.neededUntil === STAY_DATE_NOT_DECIDED} value={application.neededUntil === STAY_DATE_NOT_DECIDED ? '' : application.neededUntil} aria-invalid={Boolean(validationErrors.neededUntil)} onChange={event => { onApplicationChange({ ...application, neededUntil: event.target.value }); onClearError('neededUntil'); }} />
+            <label className="stay-date-undecided"><input type="checkbox" checked={application.neededUntil === STAY_DATE_NOT_DECIDED} onChange={event => { onApplicationChange({ ...application, neededUntil: event.target.checked ? STAY_DATE_NOT_DECIDED : '' }); onClearError('neededUntil'); }} /> Not decided</label>
+            {validationErrors.neededUntil && <span className="field-error">{validationErrors.neededUntil}</span>}
+          </fieldset>
           <fieldset className="occupant-list occupancy-wide-field">
             <legend>Other occupants (optional)</legend>
             {application.occupants.map((occupant, index) => <div className="occupant-row" key={index}>

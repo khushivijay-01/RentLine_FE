@@ -68,9 +68,10 @@ const navIconNames: Record<string, AppIconName> = {
   Repairs: 'complaints',
   'Rent and payments': 'money',
   'My flat': 'flat',
-  Statement: 'ledger',
   Guests: 'occupancy',
   Gate: 'approvals',
+  'Approved visitors': 'approvals',
+  'Visitor register': 'occupancy',
 };
 
 export default AppShell;
