@@ -11,8 +11,10 @@ import { localToday } from '../../utils/localDate';
 type Feedback = { tone: 'success' | 'error'; title: string; message: string };
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
 const currentPeriod = () => localToday().slice(0, 7);
+const PERIOD_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 const paymentMethodLabel = (method: string): string =>
   PAYMENT_METHODS.find(item => item.value === method)?.label ?? method;
+const isPositiveAmount = (amount: number): boolean => Number.isFinite(amount) && amount > 0;
 
 const PaymentsPage = (): JSX.Element => {
   const [searchParams] = useSearchParams();
@@ -68,19 +70,58 @@ const PaymentsPage = (): JSX.Element => {
     }
   };
 
+  const reject = (message: string) => {
+    setFeedback({ tone: 'error', title: 'Could not save', message });
+  };
+
+  const submitRent = (event: FormEvent) => {
+    event.preventDefault();
+    if (!PERIOD_PATTERN.test(period)) {
+      reject('Enter the rent period as YYYY-MM.');
+      return;
+    }
+    void runAction(() => runRent(period), 'Rent run failed.');
+  };
+
+  const submitDeposit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!isPositiveAmount(depositAmount)) {
+      reject('Enter a deposit amount greater than zero.');
+      return;
+    }
+    void runAction(() => recordDeposit(flatId, depositAmount, localToday()), 'Deposit could not be recorded.');
+  };
+
   const submitPayment = (event: FormEvent) => {
     event.preventDefault();
+    if (!isPositiveAmount(paymentAmount)) {
+      reject('Enter a payment amount greater than zero.');
+      return;
+    }
+    if (!reference.trim()) {
+      reject('Enter the office receipt number.');
+      return;
+    }
     void runAction(
       () => recordPayment({
         flatId,
         amount: paymentAmount,
         date: localToday(),
         method,
-        reference,
+        reference: reference.trim(),
         reason: paymentReason,
       }),
       'The payment could not be recorded.',
     );
+  };
+
+  const submitAdjustment = (event: FormEvent) => {
+    event.preventDefault();
+    if (!isPositiveAmount(adjustmentAmount)) {
+      reject('Enter an adjustment amount greater than zero.');
+      return;
+    }
+    void runAction(() => recordAdjustment(flatId, adjustmentAmount, reason), 'Adjustment could not be recorded.');
   };
 
   return (
@@ -100,8 +141,8 @@ const PaymentsPage = (): JSX.Element => {
           <span className="section-icon"><AppIcon name="calendar" /></span>
           <div><h2>Monthly rent run</h2><p className="subheader">One charge per occupied flat. A second run for the same month adds nothing.</p></div>
         </div>
-        <form className="occupancy-direct-form" onSubmit={event => { event.preventDefault(); void runAction(() => runRent(period), 'Rent run failed.'); }}>
-          <label>Period<input value={period} onChange={event => setPeriod(event.target.value)} /></label>
+        <form className="occupancy-direct-form" onSubmit={submitRent}>
+          <label>Period<input type="month" value={period} onChange={event => setPeriod(event.target.value)} /></label>
           <button type="submit" disabled={busy}>Run rent</button>
         </form>
         <button type="button" className="secondary" disabled={busy} onClick={() => void runAction(() => runFees(), 'Late fees could not be posted.')}>Post late fees</button>
@@ -132,7 +173,7 @@ const PaymentsPage = (): JSX.Element => {
             <p className="subheader">Record the security deposit collected after move-in. One deposit is allowed on a stay.</p>
           </div>
         </div>
-        <form className="occupancy-direct-form" onSubmit={event => { event.preventDefault(); void runAction(() => recordDeposit(flatId, depositAmount, localToday()), 'Deposit could not be recorded.'); }}>
+        <form className="occupancy-direct-form" onSubmit={submitDeposit}>
           <label>Deposit amount<input type="number" value={depositAmount} onChange={event => setDepositAmount(Number(event.target.value))} /></label>
           <button type="submit" disabled={busy || flatId === 0}>Record deposit</button>
         </form>
@@ -167,7 +208,7 @@ const PaymentsPage = (): JSX.Element => {
             <p className="subheader">Correct a stay with a new line. Ledger lines are never edited, so a reason is required.</p>
           </div>
         </div>
-        <form className="occupancy-direct-form" onSubmit={event => { event.preventDefault(); void runAction(() => recordAdjustment(flatId, adjustmentAmount, reason), 'Adjustment could not be recorded.'); }}>
+        <form className="occupancy-direct-form" onSubmit={submitAdjustment}>
           <label>Adjustment amount<input type="number" value={adjustmentAmount} onChange={event => setAdjustmentAmount(Number(event.target.value))} /></label>
           <label className="occupancy-wide-field">Reason<textarea value={reason} onChange={event => setReason(event.target.value)} /></label>
           <button type="submit" disabled={busy || flatId === 0}>Record adjustment</button>

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getLedger, getStatement } from '../../api/ledgerApi';
+import { getLedger } from '../../api/ledgerApi';
 import AppIcon from '../../components/icons/AppIcon';
 import { StayAccount } from '../../types/workflow.interfaces';
 import { readApiMessage } from '../../utils/apiError';
+import { displayLedgerDate } from '../../utils/occupancyLabels';
 import { displayRentDate, displayRentPeriod, rentStatusLabel } from '../../utils/rentStatus';
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
@@ -21,11 +22,7 @@ const StatementPage = ({ title, summary }: StatementPageProps): JSX.Element => {
     setLoading(true);
     try {
       const ledger = await getLedger();
-      const stays = await Promise.all(ledger.data.stays.map(async stay => {
-        const statement = await getStatement({ stayId: stay.stayId });
-        return statement.data;
-      }));
-      setStays(stays);
+      setStays(ledger.data.stays);
       setError('');
     } catch (caught) {
       setError(readApiMessage(caught, 'The statement could not be loaded.'));
@@ -73,7 +70,7 @@ const StatementPage = ({ title, summary }: StatementPageProps): JSX.Element => {
               </article>
               <article className="building-stat">
                 <span className="stat-label">Last payment</span>
-                <strong>{stay.lastPaymentDate ? new Date(stay.lastPaymentDate).toLocaleDateString() : '—'}</strong>
+                <strong>{displayLedgerDate(stay.lastPaymentDate)}</strong>
               </article>
             </div>
             <p className="hint tenant-pay-note">Pay rent at the office by cash, UPI, debit card, or credit card. RentLine does not collect a card number. After the office receives the money, the manager records it and your statement updates.</p>

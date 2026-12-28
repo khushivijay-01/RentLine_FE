@@ -17,6 +17,7 @@ const MoveRequestsPage = (): JSX.Element => {
   const [requests, setRequests] = useState<MoveOutRequest[]>([]);
   const [flatId, setFlatId] = useState(0);
   const [moveOutDate, setMoveOutDate] = useState(localToday());
+  const [rowDates, setRowDates] = useState<Record<number, string>>({});
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -24,8 +25,10 @@ const MoveRequestsPage = (): JSX.Element => {
   const load = useCallback(async () => {
     try {
       const [occupancy, ledger] = await Promise.all([getOccupancy(), getLedger()]);
+      const nextRequests = occupancy.data.moveOutRequests ?? [];
       setResidents(occupancy.data.currentOccupancy);
-      setRequests(occupancy.data.moveOutRequests ?? []);
+      setRequests(nextRequests);
+      setRowDates(Object.fromEntries(nextRequests.map(item => [item.requestId, item.moveDate || localToday()])));
       setStays(ledger.data.stays.filter(stay => stay.isCurrent));
       setError('');
     } catch (caught) {
@@ -44,6 +47,33 @@ const MoveRequestsPage = (): JSX.Element => {
       await load();
     } catch (caught) {
       setFeedback({ tone: 'error', title: 'Could not request move-out', message: readApiMessage(caught, 'The move-out request could not be sent.') });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changeRowDate = async (item: MoveOutRequest) => {
+    const nextDate = rowDates[item.requestId] || item.moveDate || localToday();
+    setBusy(true);
+    try {
+      const { data } = await updateMoveOut(item.requestId, item.flatId, nextDate);
+      setFeedback({ tone: 'success', title: 'Move-out date updated', message: data.message });
+      await load();
+    } catch (caught) {
+      setFeedback({ tone: 'error', title: 'Could not update move-out', message: readApiMessage(caught, 'The move-out date could not be updated.') });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const withdraw = async (requestId: number) => {
+    setBusy(true);
+    try {
+      const { data } = await withdrawMoveOut(requestId);
+      setFeedback({ tone: 'success', title: 'Move-out withdrawn', message: data.message });
+      await load();
+    } catch (caught) {
+      setFeedback({ tone: 'error', title: 'Could not withdraw move-out', message: readApiMessage(caught, 'The move-out request could not be withdrawn.') });
     } finally {
       setBusy(false);
     }
@@ -81,12 +111,14 @@ const MoveRequestsPage = (): JSX.Element => {
               <tbody>{requests.map(item => <tr key={item.requestId}>
                 <td>{item.flatNumber}</td>
                 <td>{item.tenantName}</td>
-                <td>{item.moveDate}</td>
+                <td>{item.status === MOVE_OUT_PENDING
+                  ? <input type="date" aria-label={`Move-out date for ${item.flatNumber}`} value={rowDates[item.requestId] ?? item.moveDate ?? ''} onChange={event => setRowDates(current => ({ ...current, [item.requestId]: event.target.value }))} />
+                  : item.moveDate}</td>
                 <td>{item.status}</td>
                 <td>{item.status === MOVE_OUT_PENDING && <>
-                  <button type="button" className="secondary" disabled={busy} onClick={() => void updateMoveOut(item.requestId, item.flatId, moveOutDate).then(load)}>Update date</button>
+                  <button type="button" className="secondary" disabled={busy} onClick={() => void changeRowDate(item)}>Update date</button>
                   {' '}
-                  <button type="button" className="secondary" disabled={busy} onClick={() => void withdrawMoveOut(item.requestId).then(load)}>Withdraw</button>
+                  <button type="button" className="secondary" disabled={busy} onClick={() => void withdraw(item.requestId)}>Withdraw</button>
                 </>}</td>
               </tr>)}</tbody>
             </table>

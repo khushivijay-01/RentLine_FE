@@ -8,6 +8,7 @@ import { ROUTE_PATHS } from '../../constants/routePaths';
 import { useAppSelector } from '../../redux/hooks';
 import { LedgerData, PaymentReceipt } from '../../types/workflow.interfaces';
 import { readApiMessage } from '../../utils/apiError';
+import { displayLedgerDate } from '../../utils/occupancyLabels';
 import { displayRentDate, displayRentPeriod, rentStatusLabel } from '../../utils/rentStatus';
 
 type Feedback = { tone: 'success' | 'error'; title: string; message: string };
@@ -128,7 +129,7 @@ const LedgerPage = (): JSX.Element => {
                 <td>{currency.format(stay.balance)}</td>
                 <td>{currency.format(stay.lateFee)}</td>
                 <td>{stay.lastPaymentMethod || '—'}</td>
-                <td>{stay.lastPaymentDate ? new Date(stay.lastPaymentDate).toLocaleDateString() : '—'}</td>
+                <td>{displayLedgerDate(stay.lastPaymentDate)}</td>
               </tr>)}</tbody>
             </table>
           </div>}

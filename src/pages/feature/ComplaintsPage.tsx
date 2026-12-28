@@ -59,10 +59,23 @@ const ComplaintsPage = (): JSX.Element => {
     }
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    void runAction(() => submitComplaint(category, description), 'The complaint could not be submitted.');
-    setDescription('');
+    if (!description.trim()) {
+      setFeedback({ tone: 'error', title: 'Could not save', message: 'Enter a complaint description.' });
+      return;
+    }
+    setBusy(true);
+    try {
+      const { data } = await submitComplaint(category, description.trim());
+      setFeedback({ tone: 'success', title: 'Saved', message: data.message || 'The complaint was submitted.' });
+      setDescription('');
+      await load();
+    } catch (caught) {
+      setFeedback({ tone: 'error', title: 'Could not save', message: readApiMessage(caught, 'The complaint could not be submitted.') });
+    } finally {
+      setBusy(false);
+    }
   };
 
   const summary = isTenant
@@ -71,7 +84,9 @@ const ComplaintsPage = (): JSX.Element => {
       ? 'Read every complaint. You cannot change a complaint. Complaint email never includes an amount.'
       : isOwner
         ? 'Read every complaint and close it. Complaint email never includes an amount.'
-        : 'Read every complaint. Complaint email never includes an amount.';
+        : isManager
+          ? 'Read every complaint, start an open complaint, and close it after the tenant confirms a repair. Complaint email never includes an amount.'
+          : 'Read every complaint. Complaint email never includes an amount.';
 
   return (
     <section className="occupancy-page">
@@ -85,7 +100,7 @@ const ComplaintsPage = (): JSX.Element => {
       </header>
       {error && <p className="error" role="alert">{error}</p>}
       {isTenant && <section className="card occupancy-application">
-        <form className="occupancy-direct-form" onSubmit={submit}>
+        <form className="occupancy-direct-form" onSubmit={event => void submit(event)}>
           <label>Category
             <select value={category} onChange={event => setCategory(event.target.value)}>
               {COMPLAINT_CATEGORIES.map(item => <option key={item} value={item}>{item}</option>)}

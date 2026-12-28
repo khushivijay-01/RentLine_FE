@@ -7,16 +7,27 @@ import { ROUTE_PATHS } from '../../constants/routePaths';
 import { OccupancyApplication } from '../../types/occupancy.interfaces';
 import AppIcon from '../../components/icons/AppIcon';
 import FeedbackModal from '../../components/feedback-modal/FeedbackModal';
-import { MOVE_OUT_PENDING } from '../../constants/workflow';
+import { LEDGER_TYPE_DEPOSIT_APPLIED, LEDGER_TYPE_DEPOSIT_COLLECTED, MOVE_OUT_PENDING } from '../../constants/workflow';
 import { MoveOutRequest } from '../../types/occupancy.interfaces';
 import { StayAccount } from '../../types/workflow.interfaces';
 import { readApiMessage } from '../../utils/apiError';
 import { localToday } from '../../utils/localDate';
 import { identityStatusLabel, stayDateLabel } from '../../utils/occupancyLabels';
 
-type Feedback = { tone: 'success' | 'error'; title: string; message: string };
+type Feedback =
+  | { tone: 'success' | 'error'; title: string; message: string }
+  | { tone: 'confirm'; title: string; message: string; stay: StayAccount };
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+
+const canApplyDeposit = (stay: StayAccount): boolean => {
+  const lines = stay.lines ?? [];
+  const collected = lines
+    .filter(line => line.type === LEDGER_TYPE_DEPOSIT_COLLECTED)
+    .reduce((sum, line) => sum + line.amount, 0);
+  const alreadyApplied = lines.some(line => line.type === LEDGER_TYPE_DEPOSIT_APPLIED);
+  return collected > 0 && !alreadyApplied;
+};
 
 const ApprovalsPage = (): JSX.Element => {
   const [requests, setRequests] = useState<MoveOutRequest[]>([]);
@@ -57,6 +68,31 @@ const ApprovalsPage = (): JSX.Element => {
   };
 
   const pending = requests.filter(item => item.status === MOVE_OUT_PENDING);
+
+  const approve = (item: MoveOutRequest) => {
+    const damageAmount = damage[item.requestId] ?? 0;
+    if (!Number.isFinite(damageAmount) || damageAmount < 0) {
+      setFeedback({ tone: 'error', title: 'Could not save', message: 'Damage cannot be negative.' });
+      return;
+    }
+    void runAction(() => approveMoveOut(item.requestId, item.moveDate || localToday(), damageAmount, notes[item.requestId] ?? ''), 'Move-out could not be approved.');
+  };
+
+  const decline = (item: MoveOutRequest) => {
+    const reason = (reasons[item.requestId] ?? '').trim();
+    if (!reason) {
+      setFeedback({ tone: 'error', title: 'Could not save', message: 'Enter a decline reason.' });
+      return;
+    }
+    void runAction(() => declineMoveOut(item.requestId, reason), 'Move-out could not be declined.');
+  };
+
+  const confirmApplyDeposit = () => {
+    if (feedback?.tone !== 'confirm') return;
+    const { stay } = feedback;
+    setFeedback(null);
+    void runAction(() => applyDeposit(stay.stayId), 'Deposit could not be applied.');
+  };
 
   return (
     <section className="occupancy-page">
@@ -120,8 +156,8 @@ const ApprovalsPage = (): JSX.Element => {
                   <td><input aria-label={`Decline reason for ${item.flatNumber}`} value={reasons[item.requestId] ?? ''} onChange={event => setReasons(current => ({ ...current, [item.requestId]: event.target.value }))} /></td>
                   <td>
                     <div className="approvals-actions">
-                      <button type="button" disabled={busy || futureDate} onClick={() => void runAction(() => approveMoveOut(item.requestId, item.moveDate || localToday(), damage[item.requestId] ?? 0, notes[item.requestId] ?? ''), 'Move-out could not be approved.')}>Approve</button>
-                      <button type="button" className="secondary" disabled={busy} onClick={() => void runAction(() => declineMoveOut(item.requestId, reasons[item.requestId] ?? ''), 'Move-out could not be declined.')}>Decline</button>
+                      <button type="button" disabled={busy || futureDate} onClick={() => approve(item)}>Approve</button>
+                      <button type="button" className="secondary" disabled={busy} onClick={() => decline(item)}>Decline</button>
                     </div>
                   </td>
                 </tr>;
@@ -145,12 +181,17 @@ const ApprovalsPage = (): JSX.Element => {
                 <td><strong>{stay.flatNumber}</strong></td>
                 <td>{stay.tenantName}</td>
                 <td>{currency.format(stay.balance)}</td>
-                <td><button type="button" disabled={busy} onClick={() => void runAction(() => applyDeposit(stay.stayId), 'Deposit could not be applied.')}>Apply deposit</button></td>
+                <td><button type="button" disabled={busy || !canApplyDeposit(stay)} onClick={() => setFeedback({ tone: 'confirm', title: 'Apply this deposit?', message: `Apply the collected deposit for ${stay.flatNumber} · ${stay.tenantName}. The collected deposit line stays on the statement.`, stay })}>Apply deposit</button></td>
               </tr>)}</tbody>
             </table>
           </div>}
       </section>
-      {feedback && <FeedbackModal title={feedback.title} message={feedback.message} tone={feedback.tone} onClose={() => setFeedback(null)} />}
+      {feedback && <FeedbackModal title={feedback.title} message={feedback.message} tone={feedback.tone} onClose={() => setFeedback(null)}>
+        {feedback.tone === 'confirm' && <>
+          <button type="button" className="secondary" disabled={busy} onClick={() => setFeedback(null)}>Cancel</button>
+          <button type="button" disabled={busy} onClick={() => confirmApplyDeposit()}>Apply deposit</button>
+        </>}
+      </FeedbackModal>}
     </section>
   );
 };

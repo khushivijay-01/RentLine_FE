@@ -15,7 +15,9 @@ import { Repair } from '../../types/workflow.interfaces';
 import { readApiMessage } from '../../utils/apiError';
 import { formatGateTime } from '../../utils/gateTime';
 
-type Feedback = { tone: 'success' | 'error'; title: string; message: string };
+type Feedback =
+  | { tone: 'success' | 'error'; title: string; message: string }
+  | { tone: 'confirm'; title: string; message: string; repair: Repair };
 
 const RepairsPage = (): JSX.Element => {
   const role = useAppSelector(state => state.user.profile?.roleName) ?? '';
@@ -59,6 +61,13 @@ const RepairsPage = (): JSX.Element => {
     void runAction(() => assignRepair(selectedId, workerName, phone, scheduledAt), 'The repair could not be assigned.');
   };
 
+  const confirmDeleteRepair = () => {
+    if (feedback?.tone !== 'confirm') return;
+    const { repair } = feedback;
+    setFeedback(null);
+    void runAction(() => deleteRepair(repair.id), 'The repair could not be deleted.');
+  };
+
   return (
     <section className="occupancy-page">
       <header className="occupancy-heading">
@@ -100,13 +109,18 @@ const RepairsPage = (): JSX.Element => {
                   {!isOwner && item.status === REPAIR_STATUS_ASSIGNED && <button type="button" disabled={busy} onClick={() => void runAction(() => updateRepairStatus(item.id, REPAIR_STATUS_SCHEDULED), 'Status could not be updated.')}>Schedule</button>}
                   {!isOwner && item.status === REPAIR_STATUS_SCHEDULED && <button type="button" disabled={busy} onClick={() => void runAction(() => updateRepairStatus(item.id, REPAIR_STATUS_IN_PROGRESS), 'Status could not be updated.')}>Start</button>}
                   {!isOwner && item.status === REPAIR_STATUS_IN_PROGRESS && <button type="button" disabled={busy} onClick={() => void runAction(() => updateRepairStatus(item.id, REPAIR_STATUS_COMPLETED), 'Status could not be updated.')}>Complete</button>}
-                  {isOwner && <button type="button" className="secondary" disabled={busy} onClick={() => void runAction(() => deleteRepair(item.id), 'The repair could not be deleted.')}>Delete</button>}
+                  {isOwner && <button type="button" className="secondary" disabled={busy} onClick={() => setFeedback({ tone: 'confirm', title: 'Delete this repair?', message: `Repair for ${item.flatNumber}${item.complaintNumber ? ` · ${item.complaintNumber}` : ''} will be deleted.`, repair: item })}>Delete</button>}
                 </td>
               </tr>)}</tbody>
             </table>
           </div>}
       </section>
-      {feedback && <FeedbackModal title={feedback.title} message={feedback.message} tone={feedback.tone} onClose={() => setFeedback(null)} />}
+      {feedback && <FeedbackModal title={feedback.title} message={feedback.message} tone={feedback.tone} onClose={() => setFeedback(null)}>
+        {feedback.tone === 'confirm' && <>
+          <button type="button" className="secondary" disabled={busy} onClick={() => setFeedback(null)}>Cancel</button>
+          <button type="button" className="danger-button" disabled={busy} onClick={() => confirmDeleteRepair()}>Delete repair</button>
+        </>}
+      </FeedbackModal>}
     </section>
   );
 };

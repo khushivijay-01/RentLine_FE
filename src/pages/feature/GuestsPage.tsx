@@ -6,9 +6,12 @@ import FeedbackModal from '../../components/feedback-modal/FeedbackModal';
 import { GateEntry, GuestApproval } from '../../types/workflow.interfaces';
 import { readApiMessage } from '../../utils/apiError';
 import { localToday } from '../../utils/localDate';
+import { phoneError } from '../../utils/passwordValidation';
 import { scrollToForm } from '../../utils/scrollToForm';
 
-type Feedback = { tone: 'success' | 'error'; title: string; message: string };
+type Feedback =
+  | { tone: 'success' | 'error'; title: string; message: string }
+  | { tone: 'confirm'; title: string; message: string; guest: GuestApproval };
 
 const GuestsPage = (): JSX.Element => {
   const formRef = useRef<HTMLElement>(null);
@@ -37,9 +40,18 @@ const GuestsPage = (): JSX.Element => {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (!guestName.trim()) {
+      setFeedback({ tone: 'error', title: 'Could not approve guest', message: 'Enter the guest name.' });
+      return;
+    }
+    const nextPhoneError = phoneError(phone);
+    if (nextPhoneError) {
+      setFeedback({ tone: 'error', title: 'Could not approve guest', message: nextPhoneError });
+      return;
+    }
     setBusy(true);
     try {
-      const { data } = editId > 0 ? await updateGuest(editId, guestName, phone, date) : await approveGuest(guestName, phone, date);
+      const { data } = editId > 0 ? await updateGuest(editId, guestName.trim(), phone.trim(), date) : await approveGuest(guestName.trim(), phone.trim(), date);
       setFeedback({ tone: 'success', title: editId > 0 ? 'Guest updated' : 'Guest approved', message: data.message });
       setGuestName('');
       setPhone('');
@@ -47,6 +59,22 @@ const GuestsPage = (): JSX.Element => {
       await load();
     } catch (caught) {
       setFeedback({ tone: 'error', title: 'Could not approve guest', message: readApiMessage(caught, 'The guest could not be approved.') });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmDeleteGuest = async () => {
+    if (feedback?.tone !== 'confirm') return;
+    const { guest } = feedback;
+    setFeedback(null);
+    setBusy(true);
+    try {
+      const { data } = await deleteGuest(guest.id);
+      setFeedback({ tone: 'success', title: 'Guest deleted', message: data.message || 'Guest approval deleted.' });
+      await load();
+    } catch (caught) {
+      setFeedback({ tone: 'error', title: 'Could not delete guest', message: readApiMessage(caught, 'The guest approval could not be deleted.') });
     } finally {
       setBusy(false);
     }
@@ -83,9 +111,9 @@ const GuestsPage = (): JSX.Element => {
                 <td>{item.date}</td>
                 <td>{item.flatNumber}</td>
                 <td>
-                  <button type="button" className="secondary" onClick={() => { setEditId(item.id); setGuestName(item.guestName); setPhone(item.phone); setDate(item.date); scrollToForm(formRef.current); }}>Edit</button>
+                  <button type="button" className="secondary" disabled={busy} onClick={() => { setEditId(item.id); setGuestName(item.guestName); setPhone(item.phone); setDate(item.date); scrollToForm(formRef.current); }}>Edit</button>
                   {' '}
-                  <button type="button" className="secondary" onClick={() => void deleteGuest(item.id).then(load)}>Delete</button>
+                  <button type="button" className="secondary" disabled={busy} onClick={() => setFeedback({ tone: 'confirm', title: 'Delete this guest?', message: `${item.guestName} will no longer be approved for ${item.date}.`, guest: item })}>Delete</button>
                 </td>
               </tr>)}</tbody>
             </table>
@@ -106,7 +134,12 @@ const GuestsPage = (): JSX.Element => {
             </table>
           </div>}
       </section>
-      {feedback && <FeedbackModal title={feedback.title} message={feedback.message} tone={feedback.tone} onClose={() => setFeedback(null)} />}
+      {feedback && <FeedbackModal title={feedback.title} message={feedback.message} tone={feedback.tone} onClose={() => setFeedback(null)}>
+        {feedback.tone === 'confirm' && <>
+          <button type="button" className="secondary" disabled={busy} onClick={() => setFeedback(null)}>Cancel</button>
+          <button type="button" className="danger-button" disabled={busy} onClick={() => void confirmDeleteGuest()}>Delete guest</button>
+        </>}
+      </FeedbackModal>}
     </section>
   );
 };
